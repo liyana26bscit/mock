@@ -62,7 +62,9 @@ resets their password.
 After login, the Dashboard greets the signed-in user and displays sample
 grievance statistics, activity, and navigation actions. Grievance actions are a
 local-only prototype: they do not submit cases to an agency, and sample records
-are cleared when the session ends. The Categories page provides searchable
+are cleared when the session ends. Tracking accepts demo reference numbers and
+shows each sample record's current status, submission date, and progress
+updates. The Categories page provides searchable
 Education, Banking, Electricity, Transport, and Consumer grievance topics; topic
 cards open a preliminary eligibility self-check with tailored questions and
 required/optional document-preparation checklists and progress. Checklist

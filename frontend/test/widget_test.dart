@@ -84,6 +84,33 @@ void main() {
   });
 
   testWidgets(
+    'tracking lookup shows status, submission date, and progress updates',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: TrackDemoGrievanceScreen(store: DemoGrievanceStore()),
+        ),
+      );
+      await tester.enterText(find.byType(TextField), ' demo-1048 ');
+      await tester.tap(find.text('Check demo status'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current status'), findsOneWidget);
+      expect(find.text('In review'), findsOneWidget);
+      expect(find.textContaining('Submitted on'), findsOneWidget);
+      expect(find.textContaining('Last updated'), findsOneWidget);
+      expect(find.text('Progress updates'), findsOneWidget);
+      expect(find.text('Grievance submitted'), findsOneWidget);
+      expect(find.text('Status changed to In review'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'home landing page presents its sections and start action',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 900);

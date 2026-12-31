@@ -105,15 +105,21 @@ class DemoGrievanceStore extends ChangeNotifier {
       ),
     ];
     _activities = [
-      for (final grievance in _grievances)
+      for (final grievance in _grievances) ...[
         DemoGrievanceActivity(
           reference: grievance.reference,
           title: grievance.title,
-          description: grievance.status == DemoGrievanceStatus.submitted
-              ? 'Grievance submitted'
-              : 'Status changed to ${grievance.status.label}',
-          occurredAt: grievance.updatedAt,
+          description: 'Grievance submitted',
+          occurredAt: grievance.submittedAt,
         ),
+        if (grievance.updatedAt.isAfter(grievance.submittedAt))
+          DemoGrievanceActivity(
+            reference: grievance.reference,
+            title: grievance.title,
+            description: 'Status changed to ${grievance.status.label}',
+            occurredAt: grievance.updatedAt,
+          ),
+      ],
     ];
   }
 
@@ -131,6 +137,15 @@ class DemoGrievanceStore extends ChangeNotifier {
     final sorted = [..._activities]
       ..sort((left, right) => right.occurredAt.compareTo(left.occurredAt));
     return List.unmodifiable(sorted.take(5));
+  }
+
+  List<DemoGrievanceActivity> activitiesForReference(String reference) {
+    final normalized = reference.trim().toUpperCase();
+    final matching = _activities
+        .where((activity) => activity.reference == normalized)
+        .toList()
+      ..sort((left, right) => left.occurredAt.compareTo(right.occurredAt));
+    return List.unmodifiable(matching);
   }
 
   int get totalCount => _grievances.length;

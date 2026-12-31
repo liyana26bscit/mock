@@ -364,7 +364,11 @@ class _TrackDemoGrievanceScreenState extends State<TrackDemoGrievanceScreen> {
                 isError: true,
               )
             else
-              _TrackedGrievance(grievance: _result!),
+              _TrackedGrievance(
+                grievance: _result!,
+                progressUpdates:
+                    widget.store.activitiesForReference(_result!.reference),
+              ),
           ],
         ],
       ),
@@ -516,15 +520,21 @@ class _StatusLabel extends StatelessWidget {
 }
 
 class _TrackedGrievance extends StatelessWidget {
-  const _TrackedGrievance({required this.grievance});
+  const _TrackedGrievance({
+    required this.grievance,
+    required this.progressUpdates,
+  });
 
   final DemoGrievance grievance;
+  final List<DemoGrievanceActivity> progressUpdates;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final localizations = MaterialLocalizations.of(context);
     return Card(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
+      color: colors.surfaceContainerHighest,
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -540,20 +550,106 @@ class _TrackedGrievance extends StatelessWidget {
               style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
+            Text(
+              'Current status',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 4),
             _StatusLabel(status: grievance.status),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            Text(
+              'Submitted on '
+              '${localizations.formatMediumDate(grievance.submittedAt)}',
+            ),
+            Text(
+              'Last updated '
+              '${localizations.formatMediumDate(grievance.updatedAt)} at '
+              '${localizations.formatTimeOfDay(
+                TimeOfDay.fromDateTime(grievance.updatedAt),
+              )}',
+            ),
+            const SizedBox(height: 16),
             if (grievance.department != null) ...[
               Text('Department: ${grievance.department}'),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
             if (grievance.attachmentNames.isNotEmpty) ...[
               const Text('Attached documents'),
               for (final name in grievance.attachmentNames) Text(name),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
+            Text('Progress updates', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (progressUpdates.isEmpty)
+              const Text('No progress updates are available yet.')
+            else
+              for (var index = 0; index < progressUpdates.length; index++)
+                _ProgressUpdateTile(
+                  activity: progressUpdates[index],
+                  isLatest: index == progressUpdates.length - 1,
+                ),
+            const SizedBox(height: 12),
             Text(grievance.description),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ProgressUpdateTile extends StatelessWidget {
+  const _ProgressUpdateTile({
+    required this.activity,
+    required this.isLatest,
+  });
+
+  final DemoGrievanceActivity activity;
+  final bool isLatest;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final localizations = MaterialLocalizations.of(context);
+    final occurredAt =
+        '${localizations.formatMediumDate(activity.occurredAt)} · '
+        '${localizations.formatTimeOfDay(
+          TimeOfDay.fromDateTime(activity.occurredAt),
+        )}';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            isLatest ? Icons.radio_button_checked : Icons.check_circle_outline,
+            size: 20,
+            color: isLatest ? colors.primary : colors.secondary,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activity.description,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  occurredAt,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

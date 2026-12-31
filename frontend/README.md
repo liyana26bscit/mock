@@ -30,7 +30,9 @@ backend's `RESOLVEA_PASSWORD_RESET_URL` to the frontend base URL.
 The personalized Dashboard shows clearly labeled sample grievance data. Its
 complaint form validates category, subject, description, and department; its
 submission, tracking, and history actions are local-only demonstrations and do
-not send or persist real grievance records. Attachments are limited to five
+not send or persist real grievance records. Tracking looks up demo reference
+numbers and shows current status, submission date, and sample progress updates.
+Attachments are limited to five
 PDF/JPG/PNG files at 5 MB each, checked by extension and file signature, and
 previewed in memory; no file content or path is uploaded. These client-side
 checks are not a substitute for server-side validation in a production upload
