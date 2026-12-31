@@ -12,7 +12,7 @@ App name: <YOUR APP NAME>
 Statement: <1-2 lines: what the app does, and who it is for>
 Outcome: <1-2 lines: what "done" looks like when you open the app>
 Template: <TEMPLATE REPO URL, or the folder path on this machine>
-Working folder: Source-Code (the Flutter project lives and runs from here)
+Working folder: frontend (the Flutter project lives and runs from here)
 
 STANDING RULES - apply to every step below:
 - COMMIT CHECKPOINT: after finishing a step, or after any change at all, list the changed files
@@ -42,7 +42,7 @@ STANDING RULES - apply to every step below:
   Never invent test results, screenshots or keylogger logs.
 
 STEP 1 - Audit the template and take a baseline commit
-  1. Print the repo tree for Source-Code/, apk/, assets/ and setup/ (files only, no build junk:
+  1. Print the repo tree for frontend/, backend/, apk/, assets/ and setup/ (files only, no build junk:
      .dart_tool/, build/, .idea/, *.iml, android/local.properties).
   2. Check tools: flutter --version, git --version, python --version, adb devices,
      and whether OpenCode is configured. Report a PASS / MISSING table.
@@ -69,7 +69,7 @@ STEP 2 - Implementation plan (show it before writing any code)
   4. Ask: "Commit these files?" (IMPLEMENTATION_PLAN.md)
 
 STEP 3 - File structure and first push
-  1. In Source-Code/: if empty, run
+  1. In frontend/: if empty, run
        flutter create . --project-name <your_app> --org com.example --platforms=android,web
   2. Create the folder/file skeleton from the plan (empty or stub files, compiling).
   3. Print the resulting lib/ tree and confirm it matches IMPLEMENTATION_PLAN.md.
@@ -117,7 +117,8 @@ FINAL REPORT - list for me:
 
 | Folder | Purpose |
 |---|---|
-| `Source-Code/` | The Flutter application. All `flutter` commands run from here. |
+| `frontend/` | The Flutter application. All `flutter` commands run from here. |
+| `backend/` | The FastAPI service and Python dependency configuration. |
 | `.agents/` | The commit agent skill (`commit-progression-changelog-builder`). |
 | `setup/` | Project scaffolding: `AGENTS.md`, `COMMIT_COMMAND.md`, the keylogger. |
 | `apk/` | Release `.apk` / `.aab` copied here at the end. Generated, never hand-edited. |
@@ -126,7 +127,7 @@ FINAL REPORT - list for me:
 ## After the agent finishes
 
 ```powershell
-cd Source-Code
+cd frontend
 flutter run -d chrome --web-port=8080     # quick preview
 flutter run                                # on a connected Android device
 ```

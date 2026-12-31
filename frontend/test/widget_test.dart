@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rainwater_calculator/app.dart';
+import 'package:resolvea_frontend/app.dart';
 
 void main() {
   testWidgets('App shell renders navigation', (tester) async {
-    await tester.pumpWidget(const RainWaterApp());
+    await tester.pumpWidget(const ResolveaApp());
     expect(find.text('RainWater'), findsOneWidget);
     expect(find.text('Calculate'), findsOneWidget);
     expect(find.text('History'), findsOneWidget);
