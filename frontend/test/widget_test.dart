@@ -76,7 +76,34 @@ void main() {
 
       await tester.tap(find.text('About'));
       await tester.pumpAndSettle();
-      expect(find.text('About RESOLVEA'), findsOneWidget);
+      expect(find.text('Mission and vision'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'About page explains its mission, objectives, and benefits',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ResolveaApp());
+      await tester.tap(find.text('About'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Our mission'), findsOneWidget);
+      expect(find.text('Our vision'), findsOneWidget);
+      expect(find.text('Objectives'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.text('Benefits'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Benefits'), findsOneWidget);
+      expect(find.text('A clear starting point'), findsOneWidget);
     },
   );
 

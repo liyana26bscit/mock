@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
@@ -46,13 +47,7 @@ class _ResolveaAppState extends State<ResolveaApp> {
           onAbout: () => _selectSection(_AppSection.about),
           onCategories: () => _selectSection(_AppSection.categories),
         ),
-      _AppSection.about => const _InformationPage(
-          title: 'About RESOLVEA',
-          description:
-              'RESOLVEA brings its tools and guidance together in one place. '
-              'Explore the categories to get started.',
-          icon: Icons.info_outline,
-        ),
+      _AppSection.about => const AboutScreen(),
       _AppSection.categories => _CategoriesPage(
           onCalculator: () => _openFeature(context, const CalculatorScreen()),
           onHistory: () => _openFeature(context, const HistoryScreen()),
