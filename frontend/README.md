@@ -18,15 +18,18 @@ The Categories page requires an active session and provides searchable Education
 Banking, Electricity, Transport, and Consumer grievance topics alongside the
 calculator, history, and guide. Selecting a topic opens a category-specific
 preliminary eligibility self-check with document suggestions and preparation
-guidance. Continuing opens the local-only sample form with that category
-preselected. Password-reset links open the
+guidance. The checklist progress is local to the screen; items marked required
+are required only for this preparation checklist, not official agency rules.
+Continuing opens the local-only sample form with that category preselected.
+Password-reset links open the
 Flutter Web app with a one-time token in the URL fragment; configure the
 backend's `RESOLVEA_PASSWORD_RESET_URL` to the frontend base URL.
 
 The personalized Dashboard shows clearly labeled sample grievance data. Its
 submission, tracking, and history actions are local-only demonstrations and do
 not send or persist real grievance records. Category descriptions and the
-eligibility self-check and preselected form are also demonstration flows, not
-an agency connection or an official eligibility decision. Self-check answers
-stay in the screen and are not sent or saved.
+eligibility self-check, document checklist, and preselected form are also
+demonstration flows, not an agency connection or official eligibility
+requirements. Answers and checklist progress stay in the screen and are not
+sent or saved.
 

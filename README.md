@@ -65,8 +65,9 @@ local-only prototype: they do not submit cases to an agency, and sample records
 are cleared when the session ends. The Categories page provides searchable
 Education, Banking, Electricity, Transport, and Consumer grievance topics; topic
 cards open a preliminary eligibility self-check with tailored questions and
-document suggestions. The self-check is not an official decision, and
-continuing opens the local-only sample form with the chosen category
+required/optional document-preparation checklists and progress. Checklist
+requirements are not agency filing rules; the self-check is not an official
+decision. Continuing opens the local-only sample form with the chosen category
 preselected.
 
 Run backend tests from `backend/` with `pytest`.

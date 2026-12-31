@@ -240,12 +240,50 @@ void main() {
         find.textContaining('Some complaint routes ask you to do this first'),
         findsOneWidget,
       );
-      expect(find.text('Documents to consider'), findsOneWidget);
+      expect(find.text('Document and information checklist'), findsOneWidget);
+      expect(find.text('Required documents or information'), findsOneWidget);
       expect(
-        find.textContaining('Ticket, pass, booking, route'),
+        find.text('0 of 2 required preparation items checked'),
         findsOneWidget,
       );
       expect(find.text('General next steps'), findsOneWidget);
+
+      final firstRequired = find.byKey(
+        const ValueKey('required-document-transport-service-details'),
+      );
+      await tester.ensureVisible(firstRequired);
+      await tester.tap(firstRequired);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('1 of 2 required preparation items checked'),
+        findsOneWidget,
+      );
+
+      final secondRequired = find.byKey(
+        const ValueKey('required-document-transport-issue-summary'),
+      );
+      await tester.ensureVisible(secondRequired);
+      await tester.tap(secondRequired);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('2 of 2 required preparation items checked'),
+        findsOneWidget,
+      );
+
+      final optionalTicket = find.byKey(
+        const ValueKey('optional-document-transport-ticket'),
+      );
+      await tester.ensureVisible(optionalTicket);
+      await tester.tap(optionalTicket);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Optional supporting documents (1 checked)'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('2 of 2 required preparation items checked'),
+        findsOneWidget,
+      );
 
       await tester.ensureVisible(find.text('Continue to demo form'));
       await tester.tap(find.text('Continue to demo form'));

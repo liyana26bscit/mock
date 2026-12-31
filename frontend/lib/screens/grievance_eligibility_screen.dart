@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/grievance_category.dart';
+import '../models/grievance_document_checklist.dart';
 
 enum _EligibilityAnswer { yes, no, notSure }
 
@@ -38,6 +39,7 @@ class _GrievanceEligibilityScreenState
   ];
 
   final Map<int, _EligibilityAnswer> _answers = {};
+  final Set<String> _checkedDocumentIds = {};
   int _currentQuestion = 0;
   bool _showResult = false;
 
@@ -120,42 +122,6 @@ class _GrievanceEligibilityScreenState
       );
     }
     return notes;
-  }
-
-  List<String> get _categoryDocuments {
-    return switch (widget.category.name) {
-      'Education' => [
-          'Enrollment, student, school, or service reference, if applicable.',
-          'Relevant fee notices, school communications, or other records.',
-        ],
-      'Banking' => [
-          'A masked account or transaction reference; never share passwords, '
-              'PINs, or full card details.',
-          'Relevant statement or receipt and any earlier bank complaint '
-              'reference or response.',
-        ],
-      'Electricity' => [
-          'Service connection or customer reference and a relevant bill or '
-              'notice.',
-          'Relevant dates, outage or meter details, and earlier complaint '
-              'reference, if available.',
-        ],
-      'Transport' => [
-          'Ticket, pass, booking, route, or vehicle reference and the date and '
-              'time involved.',
-          'Relevant operator response, complaint reference, or incident '
-              'evidence.',
-        ],
-      'Consumer grievance' => [
-          'Receipt, invoice, or order reference and relevant product or '
-              'service details.',
-          'Warranty, seller/provider correspondence, or photos, if relevant.',
-        ],
-      _ => [
-          'A reference that identifies the relevant service or transaction.',
-          'Records or correspondence that help explain the concern.',
-        ],
-    };
   }
 
   void _advance() {
@@ -335,20 +301,7 @@ class _GrievanceEligibilityScreenState
             ),
           ),
         const SizedBox(height: 16),
-        Text(
-          'Documents to consider',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Only gather items relevant to your issue. Do not share passwords, '
-          'PINs, or unnecessary sensitive information.',
-        ),
-        const SizedBox(height: 8),
-        for (final document in _categoryDocuments)
-          _GuidanceListItem(text: document),
+        _buildDocumentChecklist(context),
         const SizedBox(height: 16),
         Text(
           'General next steps',
@@ -383,6 +336,115 @@ class _GrievanceEligibilityScreenState
           child: const Text('Review answers'),
         ),
       ],
+    );
+  }
+
+  Widget _buildDocumentChecklist(BuildContext context) {
+    final theme = Theme.of(context);
+    final checklist = grievanceDocumentChecklistFor(widget.category.name);
+    final requiredComplete = checklist.requiredItems
+        .where((item) => _checkedDocumentIds.contains(item.id))
+        .length;
+    final optionalComplete = checklist.optionalItems
+        .where((item) => _checkedDocumentIds.contains(item.id))
+        .length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Document and information checklist',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Required means required only for this local preparation checklist, '
+          'not by an agency. Items include service details to prepare, not '
+          'official filing rules. Requirements vary by provider and location. '
+          'No documents are uploaded.',
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Required documents or information',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          '$requiredComplete of ${checklist.requiredItems.length} required '
+          'preparation items checked',
+          style: theme.textTheme.labelLarge,
+        ),
+        const SizedBox(height: 8),
+        LinearProgressIndicator(
+          value: checklist.requiredItems.isEmpty
+              ? 1
+              : requiredComplete / checklist.requiredItems.length,
+        ),
+        const SizedBox(height: 8),
+        for (final item in checklist.requiredItems)
+          _ChecklistCheckbox(
+            key: ValueKey('required-document-${item.id}'),
+            item: item,
+            checked: _checkedDocumentIds.contains(item.id),
+            onChanged: (checked) => _setDocumentChecked(item.id, checked),
+          ),
+        const SizedBox(height: 12),
+        Text(
+          'Optional supporting documents ($optionalComplete checked)',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final item in checklist.optionalItems)
+          _ChecklistCheckbox(
+            key: ValueKey('optional-document-${item.id}'),
+            item: item,
+            checked: _checkedDocumentIds.contains(item.id),
+            onChanged: (checked) => _setDocumentChecked(item.id, checked),
+          ),
+      ],
+    );
+  }
+
+  void _setDocumentChecked(String id, bool checked) {
+    setState(() {
+      if (checked) {
+        _checkedDocumentIds.add(id);
+      } else {
+        _checkedDocumentIds.remove(id);
+      }
+    });
+  }
+}
+
+class _ChecklistCheckbox extends StatelessWidget {
+  const _ChecklistCheckbox({
+    required this.item,
+    required this.checked,
+    required this.onChanged,
+    super.key,
+  });
+
+  final GrievanceChecklistItem item;
+  final bool checked;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: CheckboxListTile(
+        value: checked,
+        title: Text(item.title),
+        subtitle: Text(item.description),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        controlAffinity: ListTileControlAffinity.leading,
+        onChanged: (value) => onChanged(value ?? false),
+      ),
     );
   }
 }
