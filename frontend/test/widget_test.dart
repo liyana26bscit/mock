@@ -108,6 +108,32 @@ void main() {
   );
 
   testWidgets(
+    'registration validates all required fields before submitting',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ResolveaApp());
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Create account'));
+      await tester.tap(find.text('Create account'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Enter your name (at least 2 characters).'),
+        findsOneWidget,
+      );
+      expect(find.text('Enter your email address.'), findsOneWidget);
+      expect(find.text('Enter your phone number.'), findsOneWidget);
+      expect(find.text('Enter a complete address.'), findsOneWidget);
+      expect(find.text('Use at least 8 characters.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'mobile navigation drawer opens and selects Register',
     (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -123,13 +149,7 @@ void main() {
       await tester.tap(find.text('Register').last);
       await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          'Account registration will be available when an '
-          'authentication service is connected.',
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('Create your account'), findsOneWidget);
       expect(find.byType(NavigationDrawer), findsNothing);
     },
   );

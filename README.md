@@ -28,10 +28,13 @@ GitHub repository: [liyana26bscit/mock](https://github.com/liyana26bscit/mock).
 ```powershell
 cd frontend
 flutter pub get
-flutter run
+flutter run -d chrome --web-port=8080
 ```
 
 Run frontend checks with `flutter analyze` and `flutter test` from `frontend/`.
+The registration form connects to `http://127.0.0.1:8000` by default. For an
+Android emulator, use
+`flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000`.
 
 ## Backend
 
@@ -43,8 +46,12 @@ py -m pip install -e ".[dev]"
 uvicorn app.main:app --reload
 ```
 
-The health endpoint is available at `http://127.0.0.1:8000/health`. Interactive API
-documentation is available at `http://127.0.0.1:8000/docs`.
+The health endpoint is available at `http://127.0.0.1:8000/health`, registration
+at `http://127.0.0.1:8000/api/auth/register`, and interactive API documentation
+at `http://127.0.0.1:8000/docs`. SQLite data is stored in
+`backend/resolvea.db` by default and is ignored by Git.
+For Android emulator testing, run the API with `--host 0.0.0.0` and use the
+`10.0.2.2` API base URL shown above.
 
 Run backend tests from `backend/` with `pytest`.
 

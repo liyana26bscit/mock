@@ -29,3 +29,6 @@ android/local.properties
 *.log
 *.apk
 *.aab
+*.db
+*.sqlite
+*.sqlite3

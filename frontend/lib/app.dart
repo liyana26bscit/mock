@@ -5,6 +5,7 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/registration_screen.dart';
 import 'theme/app_theme.dart';
 
 enum _AppSection { home, about, categories, login, register }
@@ -59,12 +60,7 @@ class _ResolveaAppState extends State<ResolveaApp> {
               'authentication service is connected.',
           icon: Icons.login,
         ),
-      _AppSection.register => const _AccountPage(
-          title: 'Register',
-          description: 'Account registration will be available when an '
-              'authentication service is connected.',
-          icon: Icons.person_add_alt_1,
-        ),
+      _AppSection.register => const RegistrationScreen(),
     };
   }
 
