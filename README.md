@@ -70,6 +70,8 @@ requirements are not agency filing rules; the self-check is not an official
 decision. A four-stage preparation guide shows progress through preparation,
 external submission, and follow-up; it does not file or track a real case.
 Continuing opens the local-only sample form with the chosen category preselected.
+The complaint form validates category, subject, description, and department;
+submissions remain in the current demo session and are not sent to an agency.
 
 Run backend tests from `backend/` with `pytest`.
 

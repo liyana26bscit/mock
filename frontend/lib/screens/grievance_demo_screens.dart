@@ -23,36 +23,47 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  late String _category;
+  final _departmentController = TextEditingController();
+  String? _category;
   String? _createdReference;
 
   @override
   void initState() {
     super.initState();
     final initialCategory = widget.initialCategory;
-    _category = grievanceCategories.any(
-      (category) => category.name == initialCategory,
-    )
-        ? initialCategory!
-        : grievanceCategories.first.name;
+    if (initialCategory != null &&
+        grievanceCategories.any(
+          (category) => category.name == initialCategory,
+        )) {
+      _category = initialCategory;
+    }
   }
 
   @override
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
+    _departmentController.dispose();
     super.dispose();
   }
 
   void _submit() {
-    if (_formKey.currentState?.validate() != true) {
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) {
+      return;
+    }
+
+    final category = _category;
+    if (category == null) {
+      form.validate();
       return;
     }
 
     final grievance = widget.store.submit(
       title: _titleController.text,
-      category: _category,
+      category: category,
       description: _descriptionController.text,
+      department: _departmentController.text,
     );
     setState(() => _createdReference = grievance.reference);
   }
@@ -77,28 +88,22 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextFormField(
-                        controller: _titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Issue title',
-                          prefixIcon: Icon(Icons.title),
-                        ),
-                        maxLength: 100,
-                        validator: (value) {
-                          final title = value?.trim() ?? '';
-                          if (title.length < 3) {
-                            return 'Enter a title with at least 3 characters.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
                       DropdownButtonFormField<String>(
                         value: _category,
+                        hint: const Text('Select a category'),
                         decoration: const InputDecoration(
                           labelText: 'Category',
                           prefixIcon: Icon(Icons.category_outlined),
                         ),
+                        validator: (value) {
+                          if (value == null ||
+                              !grievanceCategories.any(
+                                (category) => category.name == value,
+                              )) {
+                            return 'Select a grievance category.';
+                          }
+                          return null;
+                        },
                         items: [
                           for (final category in grievanceCategories)
                             DropdownMenuItem(
@@ -114,9 +119,30 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
                       ),
                       const SizedBox(height: 16),
                       TextFormField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Subject',
+                          prefixIcon: Icon(Icons.title),
+                        ),
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLength: 100,
+                        validator: (value) {
+                          final subject = value?.trim() ?? '';
+                          if (subject.length < 3) {
+                            return 'Enter a subject with at least 3 characters.';
+                          }
+                          if (subject.length > 100) {
+                            return 'Subject must be 100 characters or fewer.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
                         controller: _descriptionController,
                         decoration: const InputDecoration(
                           labelText: 'Description',
+                          helperText: 'Describe the issue and relevant dates.',
                           alignLabelWithHint: true,
                         ),
                         minLines: 4,
@@ -125,7 +151,35 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
                         validator: (value) {
                           final description = value?.trim() ?? '';
                           if (description.length < 10) {
-                            return 'Add at least 10 characters.';
+                            return 'Enter a description with at least 10 characters.';
+                          }
+                          if (description.length > 1000) {
+                            return 'Description must be 1000 characters or fewer.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _departmentController,
+                        decoration: const InputDecoration(
+                          labelText: 'Department',
+                          helperText:
+                              'Name the responsible department or service office.',
+                          prefixIcon: Icon(Icons.account_balance_outlined),
+                        ),
+                        textCapitalization: TextCapitalization.words,
+                        maxLength: 100,
+                        validator: (value) {
+                          final department = value?.trim() ?? '';
+                          if (department.isEmpty) {
+                            return 'Enter a department name.';
+                          }
+                          if (department.length < 2) {
+                            return 'Department name must have at least 2 characters.';
+                          }
+                          if (department.length > 100) {
+                            return 'Department name must be 100 characters or fewer.';
                           }
                           return null;
                         },
@@ -471,6 +525,10 @@ class _TrackedGrievance extends StatelessWidget {
             const SizedBox(height: 8),
             _StatusLabel(status: grievance.status),
             const SizedBox(height: 8),
+            if (grievance.department != null) ...[
+              Text('Department: ${grievance.department}'),
+              const SizedBox(height: 8),
+            ],
             Text(grievance.description),
           ],
         ),

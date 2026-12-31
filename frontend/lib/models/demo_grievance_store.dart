@@ -21,6 +21,7 @@ class DemoGrievance {
     required this.reference,
     required this.title,
     required this.category,
+    this.department,
     required this.description,
     required this.status,
     required this.submittedAt,
@@ -30,6 +31,7 @@ class DemoGrievance {
   final String reference;
   final String title;
   final String category;
+  final String? department;
   final String description;
   final DemoGrievanceStatus status;
   final DateTime submittedAt;
@@ -148,6 +150,7 @@ class DemoGrievanceStore extends ChangeNotifier {
   DemoGrievance submit({
     required String title,
     required String category,
+    required String department,
     required String description,
   }) {
     final now = DateTime.now();
@@ -155,6 +158,7 @@ class DemoGrievanceStore extends ChangeNotifier {
       reference: 'DEMO-${_nextReference++}',
       title: title.trim(),
       category: category,
+      department: department.trim(),
       description: description.trim(),
       status: DemoGrievanceStatus.submitted,
       submittedAt: now,

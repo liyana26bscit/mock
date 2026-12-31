@@ -350,6 +350,61 @@ void main() {
   );
 
   testWidgets(
+    'complaint form validates subject description and department inputs',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(home: SubmitDemoGrievanceScreen(store: DemoGrievanceStore())),
+      );
+      await tester.ensureVisible(find.text('Create demo record'));
+      await tester.tap(find.text('Create demo record'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Enter a subject with at least 3 characters.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Enter a description with at least 10 characters.'),
+        findsOneWidget,
+      );
+      expect(find.text('Enter a department name.'), findsOneWidget);
+      expect(find.text('Select a grievance category.'), findsOneWidget);
+
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Education').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).at(0), ' ab ');
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'A valid summary.',
+      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'D');
+      await tester.ensureVisible(find.text('Create demo record'));
+      await tester.tap(find.text('Create demo record'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Enter a subject with at least 3 characters.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Department name must have at least 2 characters.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Enter a description with at least 10 characters.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
     'demo grievance submissions stay in the local session',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 1000);
@@ -375,11 +430,18 @@ void main() {
         find.byType(TextFormField).at(1),
         'This is a demonstration record only.',
       );
+      await tester.enterText(
+        find.byType(TextFormField).at(2),
+        'Sample electricity department',
+      );
+      await tester.ensureVisible(find.text('Create demo record'));
       await tester.tap(find.text('Create demo record'));
       await tester.pumpAndSettle();
 
       expect(store.totalCount, 6);
-      expect(store.findByReference('DEMO-1049')?.category, 'Electricity');
+      final submitted = store.findByReference('DEMO-1049');
+      expect(submitted?.category, 'Electricity');
+      expect(submitted?.department, 'Sample electricity department');
       expect(
         find.textContaining('was added to this session only'),
         findsOneWidget,
