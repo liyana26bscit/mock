@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/complaint_attachment.dart';
 import '../models/demo_grievance_store.dart';
 import '../models/grievance_category.dart';
+import '../widgets/complaint_attachment_picker.dart';
 import '../widgets/form_message.dart';
 
 class SubmitDemoGrievanceScreen extends StatefulWidget {
@@ -24,6 +26,7 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _departmentController = TextEditingController();
+  List<ComplaintAttachment> _attachments = [];
   String? _category;
   String? _createdReference;
 
@@ -59,13 +62,20 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
       return;
     }
 
+    final attachmentNames = _attachments
+        .map((attachment) => attachment.name)
+        .toList(growable: false);
     final grievance = widget.store.submit(
       title: _titleController.text,
       category: category,
       description: _descriptionController.text,
       department: _departmentController.text,
+      attachmentNames: attachmentNames,
     );
-    setState(() => _createdReference = grievance.reference);
+    setState(() {
+      _createdReference = grievance.reference;
+      _attachments = [];
+    });
   }
 
   @override
@@ -182,6 +192,13 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
                             return 'Department name must be 100 characters or fewer.';
                           }
                           return null;
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      ComplaintAttachmentPicker(
+                        attachments: _attachments,
+                        onChanged: (attachments) {
+                          setState(() => _attachments = attachments);
                         },
                       ),
                       const SizedBox(height: 16),
@@ -527,6 +544,11 @@ class _TrackedGrievance extends StatelessWidget {
             const SizedBox(height: 8),
             if (grievance.department != null) ...[
               Text('Department: ${grievance.department}'),
+              const SizedBox(height: 8),
+            ],
+            if (grievance.attachmentNames.isNotEmpty) ...[
+              const Text('Attached documents'),
+              for (final name in grievance.attachmentNames) Text(name),
               const SizedBox(height: 8),
             ],
             Text(grievance.description),

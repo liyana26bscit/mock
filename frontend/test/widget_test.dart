@@ -1,15 +1,88 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:resolvea_frontend/app.dart';
+import 'package:resolvea_frontend/models/complaint_attachment.dart';
 import 'package:resolvea_frontend/models/demo_grievance_store.dart';
 import 'package:resolvea_frontend/models/grievance_category.dart';
 import 'package:resolvea_frontend/screens/grievance_categories_screen.dart';
 import 'package:resolvea_frontend/screens/grievance_demo_screens.dart';
 import 'package:resolvea_frontend/screens/grievance_eligibility_screen.dart';
 import 'package:resolvea_frontend/screens/user_dashboard_screen.dart';
+import 'package:resolvea_frontend/widgets/complaint_attachment_picker.dart';
 
 void main() {
+  test('complaint attachments validate size, extension, and file signature', () {
+    final pdf = validateComplaintAttachment(
+      fileName: 'report.pdf',
+      bytes: Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2d]),
+    );
+    final jpeg = validateComplaintAttachment(
+      fileName: 'photo.JPG',
+      bytes: Uint8List.fromList([0xff, 0xd8, 0xff]),
+    );
+    final png = validateComplaintAttachment(
+      fileName: 'notice.png',
+      bytes: Uint8List.fromList(
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      ),
+    );
+    final mismatch = validateComplaintAttachment(
+      fileName: 'spoofed.jpg',
+      bytes: Uint8List.fromList(
+        [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+      ),
+    );
+    final oversized = validateComplaintAttachment(
+      fileName: 'large.pdf',
+      bytes: Uint8List(maxComplaintAttachmentBytes + 1),
+    );
+
+    expect(pdf.format, ComplaintAttachmentFormat.pdf);
+    expect(jpeg.format, ComplaintAttachmentFormat.jpg);
+    expect(png.format, ComplaintAttachmentFormat.png);
+    expect(mismatch.errorMessage, isNotNull);
+    expect(oversized.errorMessage, 'Each file must be 5 MB or smaller.');
+  });
+
+  testWidgets('image attachments can be previewed and removed', (tester) async {
+    final attachment = ComplaintAttachment(
+      id: 'preview-test',
+      name: 'notice.png',
+      format: ComplaintAttachmentFormat.png,
+      bytes: base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/rOQAAAAASUVORK5CYII=',
+      ),
+    );
+    var changedAttachments = [attachment];
+    tester.view.physicalSize = const Size(800, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ComplaintAttachmentPicker(
+            attachments: [attachment],
+            onChanged: (attachments) => changedAttachments = attachments,
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byTooltip('Preview notice.png'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Image), findsOneWidget);
+
+    await tester.tap(find.text('Close preview'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove notice.png'));
+    expect(changedAttachments, isEmpty);
+  });
+
   testWidgets(
     'home landing page presents its sections and start action',
     (tester) async {

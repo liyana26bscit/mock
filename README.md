@@ -72,6 +72,8 @@ external submission, and follow-up; it does not file or track a real case.
 Continuing opens the local-only sample form with the chosen category preselected.
 The complaint form validates category, subject, description, and department;
 submissions remain in the current demo session and are not sent to an agency.
+PDF/JPG/PNG attachments are size/type checked and previewed locally; file
+contents are not uploaded or persisted.
 
 Run backend tests from `backend/` with `pytest`.
 

@@ -22,6 +22,7 @@ class DemoGrievance {
     required this.title,
     required this.category,
     this.department,
+    this.attachmentNames = const [],
     required this.description,
     required this.status,
     required this.submittedAt,
@@ -32,6 +33,7 @@ class DemoGrievance {
   final String title;
   final String category;
   final String? department;
+  final List<String> attachmentNames;
   final String description;
   final DemoGrievanceStatus status;
   final DateTime submittedAt;
@@ -152,6 +154,7 @@ class DemoGrievanceStore extends ChangeNotifier {
     required String category,
     required String department,
     required String description,
+    required List<String> attachmentNames,
   }) {
     final now = DateTime.now();
     final grievance = DemoGrievance(
@@ -159,6 +162,7 @@ class DemoGrievanceStore extends ChangeNotifier {
       title: title.trim(),
       category: category,
       department: department.trim(),
+      attachmentNames: List.unmodifiable(attachmentNames),
       description: description.trim(),
       status: DemoGrievanceStatus.submitted,
       submittedAt: now,

@@ -30,9 +30,13 @@ backend's `RESOLVEA_PASSWORD_RESET_URL` to the frontend base URL.
 The personalized Dashboard shows clearly labeled sample grievance data. Its
 complaint form validates category, subject, description, and department; its
 submission, tracking, and history actions are local-only demonstrations and do
-not send or persist real grievance records. Category descriptions and the
-eligibility self-check, document checklist, and preselected form are also
-demonstration flows, not an agency connection or official eligibility
-requirements. Answers, checklist progress, and guide progress stay in the
-screen and are not sent or saved.
+not send or persist real grievance records. Attachments are limited to five
+PDF/JPG/PNG files at 5 MB each, checked by extension and file signature, and
+previewed in memory; no file content or path is uploaded. These client-side
+checks are not a substitute for server-side validation in a production upload
+service. PDF previews use `pdfrx`; Windows desktop builds may require Developer
+Mode. Category descriptions, eligibility self-checks, document checklists, and
+the preselected form are demonstration flows, not agency services or official
+eligibility rulings. Answers, checklist progress, and guide progress stay in
+the screen and are not sent or saved.
 
