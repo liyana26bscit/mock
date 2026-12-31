@@ -6,6 +6,7 @@ import 'package:resolvea_frontend/models/demo_grievance_store.dart';
 import 'package:resolvea_frontend/models/grievance_category.dart';
 import 'package:resolvea_frontend/screens/grievance_categories_screen.dart';
 import 'package:resolvea_frontend/screens/grievance_demo_screens.dart';
+import 'package:resolvea_frontend/screens/grievance_eligibility_screen.dart';
 import 'package:resolvea_frontend/screens/user_dashboard_screen.dart';
 
 void main() {
@@ -151,6 +152,104 @@ void main() {
       );
       await tester.tap(find.text('Rainwater calculator'));
       expect(calculatorOpened, isTrue);
+    },
+  );
+
+  testWidgets(
+    'eligibility self-check uses category-specific questions',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const promptFragments = {
+        'Education': 'school access',
+        'Banking': 'bank account',
+        'Electricity': 'electricity supply',
+        'Transport': 'transport service',
+        'Consumer grievance': 'product or consumer service',
+      };
+      for (final entry in promptFragments.entries) {
+        final category = grievanceCategories.singleWhere(
+          (item) => item.name == entry.key,
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: GrievanceEligibilityScreen(
+              key: ValueKey(category.name),
+              category: category,
+              onContinueToDemo: () {},
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const ValueKey('eligibility-answer-0-yes')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining(entry.value), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets(
+    'category eligibility check guides answers before opening the demo form',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var demoFormOpened = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GrievanceEligibilityScreen(
+            category: grievanceCategories.singleWhere(
+              (category) => category.name == 'Transport',
+            ),
+            onContinueToDemo: () => demoFormOpened = true,
+          ),
+        ),
+      );
+
+      expect(find.text('Question 1 of 4'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Continue'),
+        ).onPressed,
+        isNull,
+      );
+
+      const answers = ['yes', 'yes', 'no', 'yes'];
+      for (var index = 0; index < answers.length; index++) {
+        await tester.tap(
+          find.byKey(ValueKey('eligibility-answer-$index-${answers[index]}')),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.text(
+            index == answers.length - 1 ? 'See my guidance' : 'Continue',
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text('Your preliminary guidance'), findsOneWidget);
+      expect(
+        find.textContaining('Some complaint routes ask you to do this first'),
+        findsOneWidget,
+      );
+      expect(find.text('Documents to consider'), findsOneWidget);
+      expect(
+        find.textContaining('Ticket, pass, booking, route'),
+        findsOneWidget,
+      );
+      expect(find.text('General next steps'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Continue to demo form'));
+      await tester.tap(find.text('Continue to demo form'));
+      expect(demoFormOpened, isTrue);
     },
   );
 

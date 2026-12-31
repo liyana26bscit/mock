@@ -64,7 +64,10 @@ grievance statistics, activity, and navigation actions. Grievance actions are a
 local-only prototype: they do not submit cases to an agency, and sample records
 are cleared when the session ends. The Categories page provides searchable
 Education, Banking, Electricity, Transport, and Consumer grievance topics; topic
-cards open the local-only sample form with the chosen category preselected.
+cards open a preliminary eligibility self-check with tailored questions and
+document suggestions. The self-check is not an official decision, and
+continuing opens the local-only sample form with the chosen category
+preselected.
 
 Run backend tests from `backend/` with `pytest`.
 

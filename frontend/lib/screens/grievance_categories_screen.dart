@@ -76,7 +76,7 @@ class _GrievanceCategoriesScreenState extends State<GrievanceCategoriesScreen> {
                   Expanded(
                     child: Text(
                       'Demo categories only. Selecting a topic opens a '
-                      'local sample form; nothing is sent to an agency.',
+                      'preliminary self-check; nothing is sent to an agency.',
                       style: TextStyle(color: colors.onTertiaryContainer),
                     ),
                   ),
@@ -232,7 +232,7 @@ class _GrievanceCategoryCard extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Open demo form',
+                'Start eligibility check',
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colors.primary,
                   fontWeight: FontWeight.w700,

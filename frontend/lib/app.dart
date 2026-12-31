@@ -7,6 +7,7 @@ import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/grievance_categories_screen.dart';
+import 'screens/grievance_eligibility_screen.dart';
 import 'screens/grievance_demo_screens.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
@@ -271,9 +272,15 @@ class _ResolveaAppState extends State<ResolveaApp> {
             }
             _openFeature(
               context,
-              SubmitDemoGrievanceScreen(
-                store: store,
-                initialCategory: category.name,
+              GrievanceEligibilityScreen(
+                category: category,
+                onContinueToDemo: () => _openFeature(
+                  context,
+                  SubmitDemoGrievanceScreen(
+                    store: store,
+                    initialCategory: category.name,
+                  ),
+                ),
               ),
             );
           },
