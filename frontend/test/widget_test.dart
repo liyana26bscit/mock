@@ -41,17 +41,56 @@ void main() {
     },
   );
 
-  testWidgets('Get started opens the calculator', (tester) async {
+  testWidgets(
+    'Get started redirects unauthenticated users to sign in',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ResolveaApp());
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(
+        find.text('Sign in to access your RESOLVEA tools.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Categories redirects unauthenticated users to sign in',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ResolveaApp());
+      await tester.tap(find.text('Categories'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+    },
+  );
+
+  testWidgets('Forgot password opens the recovery form', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const ResolveaApp());
-    await tester.tap(find.text('Get started'));
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password?'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Calculator'), findsOneWidget);
+    expect(find.text('Reset your password'), findsOneWidget);
+    expect(find.text('Send reset link'), findsOneWidget);
   });
 
   testWidgets(

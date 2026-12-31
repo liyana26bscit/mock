@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../widgets/form_message.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -125,7 +126,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
       setState(() {
         _successMessage = 'Your account has been created successfully.';
       });
-    } on RegistrationException catch (error) {
+    } on AuthServiceException catch (error) {
       if (!mounted) {
         return;
       }
@@ -170,14 +171,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_errorMessage != null) ...[
-                      _FormMessage(
+                      FormMessage(
                         message: _errorMessage!,
                         isError: true,
                       ),
                       const SizedBox(height: 16),
                     ],
                     if (_successMessage != null) ...[
-                      _FormMessage(
+                      FormMessage(
                         message: _successMessage!,
                         isError: false,
                       ),
@@ -300,47 +301,6 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _FormMessage extends StatelessWidget {
-  const _FormMessage({
-    required this.message,
-    required this.isError,
-  });
-
-  final String message;
-  final bool isError;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final background =
-        isError ? colors.errorContainer : colors.primaryContainer;
-    final foreground =
-        isError ? colors.onErrorContainer : colors.onPrimaryContainer;
-    final icon = isError ? Icons.error_outline : Icons.check_circle_outline;
-
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: foreground),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: TextStyle(color: foreground),
-            ),
-          ),
-        ],
       ),
     );
   }

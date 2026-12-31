@@ -53,6 +53,12 @@ at `http://127.0.0.1:8000/docs`. SQLite data is stored in
 For Android emulator testing, run the API with `--host 0.0.0.0` and use the
 `10.0.2.2` API base URL shown above.
 
+Login, logout, and one-time password recovery are available under `/api/auth`.
+Password recovery requires SMTP environment settings; see [backend/README.md](backend/README.md).
+The calculator, history, and guide require a login. Sessions remain in memory
+only, expire after 12 hours, and are revoked when the user logs out or resets
+their password.
+
 Run backend tests from `backend/` with `pytest`.
 
 ## Git

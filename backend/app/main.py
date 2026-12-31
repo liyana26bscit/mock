@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import Base, engine
+from app.routers.auth import router as auth_router
 from app.routers.registration import router as registration_router
 
 
@@ -32,10 +33,11 @@ app.add_middleware(
     allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 app.include_router(registration_router, prefix="/api")
+app.include_router(auth_router, prefix="/api")
 
 
 @app.get("/health", tags=["health"])

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/about_screen.dart';
@@ -5,10 +7,16 @@ import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/password_recovery_screen.dart';
 import 'screens/registration_screen.dart';
+import 'services/auth_controller.dart';
+import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
 enum _AppSection { home, about, categories, login, register }
+
+enum _AuthPage { login, forgotPassword, resetPassword }
 
 const _sectionLabels = ['Home', 'About', 'Categories', 'Login', 'Register'];
 const _sectionIcons = [
@@ -28,38 +36,195 @@ class ResolveaApp extends StatefulWidget {
 
 class _ResolveaAppState extends State<ResolveaApp> {
   final ThemeMode _themeMode = ThemeMode.system;
+  final AuthController _authController = AuthController();
   _AppSection _selectedSection = _AppSection.home;
+  _AuthPage _authPage = _AuthPage.login;
+  _AppSection? _pendingSection;
+  Widget? _pendingFeature;
+  String? _resetToken;
+  String? _loginNotice;
 
-  void _selectSection(_AppSection section) {
+  @override
+  void initState() {
+    super.initState();
+    _authController.addListener(_handleAuthChanged);
+
+    final resetToken = _readResetToken(Uri.base.fragment);
+    if (resetToken != null) {
+      _resetToken = resetToken;
+      _authPage = _AuthPage.resetPassword;
+      _selectedSection = _AppSection.login;
+    }
+  }
+
+  @override
+  void dispose() {
+    _authController
+      ..removeListener(_handleAuthChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _handleAuthChanged() {
+    if (!mounted) {
+      return;
+    }
+    if (!_authController.isAuthenticated &&
+        _selectedSection == _AppSection.categories) {
+      _pendingSection = null;
+      _pendingFeature = null;
+      _authPage = _AuthPage.login;
+      _selectedSection = _AppSection.login;
+    }
+    setState(() {});
+  }
+
+  String? _readResetToken(String fragment) {
+    try {
+      final token = Uri.parse(fragment).queryParameters['reset_token'];
+      return token == null || token.isEmpty ? null : token;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  void _selectSection(BuildContext context, _AppSection section) {
+    if (section == _AppSection.login && _authController.isAuthenticated) {
+      unawaited(_logout(context));
+      return;
+    }
+    if (section == _AppSection.categories &&
+        !_authController.isAuthenticated) {
+      _pendingSection = _AppSection.categories;
+      _pendingFeature = null;
+      _authPage = _AuthPage.login;
+      setState(() => _selectedSection = _AppSection.login);
+      return;
+    }
+    _pendingSection = null;
+    _pendingFeature = null;
+    if (section == _AppSection.login) {
+      _authPage = _AuthPage.login;
+    }
     setState(() => _selectedSection = section);
   }
 
   void _openFeature(BuildContext context, Widget page) {
-    _selectSection(_AppSection.categories);
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+    setState(() => _selectedSection = _AppSection.categories);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _ProtectedFeaturePage(
+          controller: _authController,
+          child: page,
+        ),
+      ),
+    );
+  }
+
+  void _openProtectedFeature(BuildContext context, Widget page) {
+    if (!_authController.isAuthenticated) {
+      _pendingSection = _AppSection.categories;
+      _pendingFeature = page;
+      _authPage = _AuthPage.login;
+      setState(() => _selectedSection = _AppSection.login);
+      return;
+    }
+    _openFeature(context, page);
+  }
+
+  void _completeLogin(BuildContext context) {
+    final pendingFeature = _pendingFeature;
+    final section = _pendingSection ?? _AppSection.categories;
+    _pendingFeature = null;
+    _pendingSection = null;
+    setState(() {
+      _selectedSection = section;
+      _loginNotice = null;
+    });
+    if (pendingFeature != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => _ProtectedFeaturePage(
+            controller: _authController,
+            child: pendingFeature,
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _logout(BuildContext context) async {
+    try {
+      await _authController.logout();
+    } on AuthServiceException {
+      if (mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'You are signed out here, but the server could not revoke the '
+              'session. It will expire automatically.',
+            ),
+          ),
+        );
+      }
+    }
+    if (mounted) {
+      setState(() => _selectedSection = _AppSection.home);
+    }
+  }
+
+  Widget _buildLoginPage(BuildContext context) {
+    return switch (_authPage) {
+      _AuthPage.login => LoginScreen(
+          controller: _authController,
+          notice: _loginNotice,
+          onLoggedIn: () => _completeLogin(context),
+          onForgotPassword: () {
+            setState(() => _authPage = _AuthPage.forgotPassword);
+          },
+        ),
+      _AuthPage.forgotPassword => ForgotPasswordScreen(
+          controller: _authController,
+          onBack: () {
+            setState(() => _authPage = _AuthPage.login);
+          },
+        ),
+      _AuthPage.resetPassword => ResetPasswordScreen(
+          controller: _authController,
+          token: _resetToken ?? '',
+          onComplete: () {
+            setState(() {
+              _resetToken = null;
+              _authPage = _AuthPage.login;
+              _loginNotice =
+                  'Your password has been updated. '
+                  'Sign in with the new password.';
+            });
+          },
+        ),
+    };
   }
 
   Widget _buildPage(BuildContext context) {
     return switch (_selectedSection) {
       _AppSection.home => DashboardScreen(
-          onCalculate: () => _openFeature(context, const CalculatorScreen()),
-          onHistory: () => _openFeature(context, const HistoryScreen()),
-          onGuide: () => _openFeature(context, const GuideScreen()),
-          onAbout: () => _selectSection(_AppSection.about),
-          onCategories: () => _selectSection(_AppSection.categories),
+          onCalculate: () =>
+              _openProtectedFeature(context, const CalculatorScreen()),
+          onHistory: () =>
+              _openProtectedFeature(context, const HistoryScreen()),
+          onGuide: () => _openProtectedFeature(context, const GuideScreen()),
+          onAbout: () => _selectSection(context, _AppSection.about),
+          onCategories: () => _selectSection(context, _AppSection.categories),
         ),
       _AppSection.about => const AboutScreen(),
       _AppSection.categories => _CategoriesPage(
-          onCalculator: () => _openFeature(context, const CalculatorScreen()),
-          onHistory: () => _openFeature(context, const HistoryScreen()),
-          onGuide: () => _openFeature(context, const GuideScreen()),
+          onCalculator: () =>
+              _openProtectedFeature(context, const CalculatorScreen()),
+          onHistory: () =>
+              _openProtectedFeature(context, const HistoryScreen()),
+          onGuide: () => _openProtectedFeature(context, const GuideScreen()),
         ),
-      _AppSection.login => const _AccountPage(
-          title: 'Login',
-          description: 'Login will be available when an '
-              'authentication service is connected.',
-          icon: Icons.login,
-        ),
+      _AppSection.login => _buildLoginPage(context),
       _AppSection.register => const RegistrationScreen(),
     };
   }
@@ -69,6 +234,7 @@ class _ResolveaAppState extends State<ResolveaApp> {
     return MaterialApp(
       title: 'RESOLVEA',
       debugShowCheckedModeBanner: false,
+      initialRoute: '/',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
@@ -76,6 +242,10 @@ class _ResolveaAppState extends State<ResolveaApp> {
         builder: (context, constraints) {
           final isWide = constraints.maxWidth >= 900;
           final selectedIndex = _selectedSection.index;
+          final sectionLabels = [..._sectionLabels];
+          if (_authController.isAuthenticated) {
+            sectionLabels[_AppSection.login.index] = 'Logout';
+          }
 
           return Scaffold(
             appBar: isWide
@@ -83,8 +253,11 @@ class _ResolveaAppState extends State<ResolveaApp> {
                     preferredSize: const Size.fromHeight(72),
                     child: _DesktopNavigationBar(
                       selectedIndex: selectedIndex,
-                      onSelected: (index) =>
-                          _selectSection(_AppSection.values[index]),
+                      sectionLabels: sectionLabels,
+                      onSelected: (index) => _selectSection(
+                        context,
+                        _AppSection.values[index],
+                      ),
                     ),
                   )
                 : AppBar(
@@ -103,7 +276,10 @@ class _ResolveaAppState extends State<ResolveaApp> {
                     selectedIndex: selectedIndex,
                     onDestinationSelected: (index) {
                       Navigator.of(context).pop();
-                      _selectSection(_AppSection.values[index]);
+                      _selectSection(
+                        context,
+                        _AppSection.values[index],
+                      );
                     },
                     children: [
                       Padding(
@@ -114,11 +290,16 @@ class _ResolveaAppState extends State<ResolveaApp> {
                         ),
                       ),
                       for (var index = 0;
-                          index < _sectionLabels.length;
+                          index < sectionLabels.length;
                           index++)
                         NavigationDrawerDestination(
-                          icon: Icon(_sectionIcons[index]),
-                          label: Text(_sectionLabels[index]),
+                          icon: Icon(
+                            index == _AppSection.login.index &&
+                                    _authController.isAuthenticated
+                                ? Icons.logout
+                                : _sectionIcons[index],
+                          ),
+                          label: Text(sectionLabels[index]),
                         ),
                     ],
                   ),
@@ -133,10 +314,12 @@ class _ResolveaAppState extends State<ResolveaApp> {
 class _DesktopNavigationBar extends StatelessWidget {
   const _DesktopNavigationBar({
     required this.selectedIndex,
+    required this.sectionLabels,
     required this.onSelected,
   });
 
   final int selectedIndex;
+  final List<String> sectionLabels;
   final ValueChanged<int> onSelected;
 
   @override
@@ -158,7 +341,7 @@ class _DesktopNavigationBar extends StatelessWidget {
                     ),
               ),
               const Spacer(),
-              for (var index = 0; index < _sectionLabels.length; index++)
+              for (var index = 0; index < sectionLabels.length; index++)
                 Padding(
                   padding: const EdgeInsets.only(left: 8),
                   child: Semantics(
@@ -175,7 +358,7 @@ class _DesktopNavigationBar extends StatelessWidget {
                                   : colors.onPrimaryContainer,
                             ),
                             onPressed: () => onSelected(index),
-                            child: Text(_sectionLabels[index]),
+                            child: Text(sectionLabels[index]),
                           )
                         : TextButton(
                             style: TextButton.styleFrom(
@@ -187,7 +370,7 @@ class _DesktopNavigationBar extends StatelessWidget {
                                   : colors.onSurface,
                             ),
                             onPressed: () => onSelected(index),
-                            child: Text(_sectionLabels[index]),
+                            child: Text(sectionLabels[index]),
                           ),
                   ),
                 ),
@@ -273,61 +456,46 @@ class _CategoryTile extends StatelessWidget {
   }
 }
 
-class _InformationPage extends StatelessWidget {
-  const _InformationPage({
-    required this.title,
-    required this.description,
-    required this.icon,
+class _ProtectedFeaturePage extends StatelessWidget {
+  const _ProtectedFeaturePage({
+    required this.controller,
+    required this.child,
   });
 
-  final String title;
-  final String description;
-  final IconData icon;
+  final AuthController controller;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 48,
-                color: Theme.of(context).colorScheme.primary,
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        if (controller.isAuthenticated) {
+          return child;
+        }
+        return Scaffold(
+          appBar: AppBar(title: const Text('Session expired')),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Your session has expired. Sign in again to continue.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Return to sign in'),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              Text(title, style: Theme.of(context).textTheme.headlineMedium),
-              const SizedBox(height: 12),
-              Text(description, textAlign: TextAlign.center),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AccountPage extends StatelessWidget {
-  const _AccountPage({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  final String title;
-  final String description;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return _InformationPage(
-      title: title,
-      description: description,
-      icon: icon,
+        );
+      },
     );
   }
 }
