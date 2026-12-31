@@ -55,14 +55,16 @@ For Android emulator testing, run the API with `--host 0.0.0.0` and use the
 
 Login, logout, and one-time password recovery are available under `/api/auth`.
 Password recovery requires SMTP environment settings; see [backend/README.md](backend/README.md).
-The calculator, history, and guide require a login. Sessions remain in memory
-only, expire after 12 hours, and are revoked when the user logs out or resets
-their password.
+Categories, the calculator, history, and guide require a login. Sessions remain
+in memory only, expire after 12 hours, and are revoked when the user logs out or
+resets their password.
 
 After login, the Dashboard greets the signed-in user and displays sample
 grievance statistics, activity, and navigation actions. Grievance actions are a
 local-only prototype: they do not submit cases to an agency, and sample records
-are cleared when the session ends.
+are cleared when the session ends. The Categories page provides searchable
+Education, Banking, Electricity, Transport, and Consumer grievance topics; topic
+cards open the local-only sample form with the chosen category preselected.
 
 Run backend tests from `backend/` with `pytest`.
 

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:resolvea_frontend/app.dart';
 import 'package:resolvea_frontend/models/demo_grievance_store.dart';
+import 'package:resolvea_frontend/models/grievance_category.dart';
+import 'package:resolvea_frontend/screens/grievance_categories_screen.dart';
 import 'package:resolvea_frontend/screens/grievance_demo_screens.dart';
 import 'package:resolvea_frontend/screens/user_dashboard_screen.dart';
 
@@ -97,6 +99,62 @@ void main() {
   );
 
   testWidgets(
+    'grievance categories are searchable and open the selected category',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      GrievanceCategory? selectedCategory;
+      var calculatorOpened = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: GrievanceCategoriesScreen(
+            onCategorySelected: (category) => selectedCategory = category,
+            onCalculator: () => calculatorOpened = true,
+            onHistory: () {},
+            onGuide: () {},
+          ),
+        ),
+      );
+
+      for (final category in grievanceCategories) {
+        expect(find.text(category.name), findsOneWidget);
+        expect(find.text(category.description), findsOneWidget);
+      }
+
+      await tester.enterText(find.byType(TextField), 'not-a-category');
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No grievance categories match your search.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byType(TextField), 'transport');
+      await tester.pumpAndSettle();
+      expect(find.text('Transport'), findsOneWidget);
+      expect(find.text('Education'), findsNothing);
+      expect(
+        find.text('No grievance categories match your search.'),
+        findsNothing,
+      );
+
+      await tester.ensureVisible(find.text('Transport'));
+      await tester.tap(find.text('Transport'));
+      expect(selectedCategory?.name, 'Transport');
+
+      await tester.scrollUntilVisible(
+        find.text('Rainwater calculator'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.text('Rainwater calculator'));
+      expect(calculatorOpened, isTrue);
+    },
+  );
+
+  testWidgets(
     'personalized grievance dashboard shows demo stats and actions',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
@@ -141,8 +199,14 @@ void main() {
       final store = DemoGrievanceStore();
 
       await tester.pumpWidget(
-        MaterialApp(home: SubmitDemoGrievanceScreen(store: store)),
+        MaterialApp(
+          home: SubmitDemoGrievanceScreen(
+            store: store,
+            initialCategory: 'Electricity',
+          ),
+        ),
       );
+      expect(find.text('Electricity'), findsOneWidget);
       await tester.enterText(
         find.byType(TextFormField).at(0),
         'Sample sidewalk issue',
@@ -154,7 +218,8 @@ void main() {
       await tester.tap(find.text('Create demo record'));
       await tester.pumpAndSettle();
 
-      expect(store.totalCount, 5);
+      expect(store.totalCount, 6);
+      expect(store.findByReference('DEMO-1049')?.category, 'Electricity');
       expect(
         find.textContaining('was added to this session only'),
         findsOneWidget,

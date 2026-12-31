@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/demo_grievance_store.dart';
+import '../models/grievance_category.dart';
 import '../widgets/form_message.dart';
 
 class SubmitDemoGrievanceScreen extends StatefulWidget {
   const SubmitDemoGrievanceScreen({
     required this.store,
+    this.initialCategory,
     super.key,
   });
 
   final DemoGrievanceStore store;
+  final String? initialCategory;
 
   @override
   State<SubmitDemoGrievanceScreen> createState() =>
@@ -17,19 +20,22 @@ class SubmitDemoGrievanceScreen extends StatefulWidget {
 }
 
 class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
-  static const _categories = [
-    'Roads and transport',
-    'Water services',
-    'Sanitation',
-    'Public infrastructure',
-    'Other',
-  ];
-
   final _formKey = GlobalKey<FormState>();
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  String _category = _categories.first;
+  late String _category;
   String? _createdReference;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialCategory = widget.initialCategory;
+    _category = grievanceCategories.any(
+      (category) => category.name == initialCategory,
+    )
+        ? initialCategory!
+        : grievanceCategories.first.name;
+  }
 
   @override
   void dispose() {
@@ -94,10 +100,10 @@ class _SubmitDemoGrievanceScreenState extends State<SubmitDemoGrievanceScreen> {
                           prefixIcon: Icon(Icons.category_outlined),
                         ),
                         items: [
-                          for (final category in _categories)
+                          for (final category in grievanceCategories)
                             DropdownMenuItem(
-                              value: category,
-                              child: Text(category),
+                              value: category.name,
+                              child: Text(category.name),
                             ),
                         ],
                         onChanged: (value) {

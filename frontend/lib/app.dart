@@ -6,6 +6,7 @@ import 'models/demo_grievance_store.dart';
 import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/grievance_categories_screen.dart';
 import 'screens/grievance_demo_screens.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
@@ -254,7 +255,28 @@ class _ResolveaAppState extends State<ResolveaApp> {
         ),
       _AppSection.dashboard => _buildUserDashboard(context),
       _AppSection.about => const AboutScreen(),
-      _AppSection.categories => _CategoriesPage(
+      _AppSection.categories => GrievanceCategoriesScreen(
+          onCategorySelected: (category) {
+            final store = _demoGrievanceStore;
+            if (store == null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Your demo session is unavailable. Sign in again to '
+                    'continue.',
+                  ),
+                ),
+              );
+              return;
+            }
+            _openFeature(
+              context,
+              SubmitDemoGrievanceScreen(
+                store: store,
+                initialCategory: category.name,
+              ),
+            );
+          },
           onCalculator: () =>
               _openProtectedFeature(context, const CalculatorScreen()),
           onHistory: () =>
@@ -452,80 +474,6 @@ class _DesktopNavigationBar extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _CategoriesPage extends StatelessWidget {
-  const _CategoriesPage({
-    required this.onCalculator,
-    required this.onHistory,
-    required this.onGuide,
-  });
-
-  final VoidCallback onCalculator;
-  final VoidCallback onHistory;
-  final VoidCallback onGuide;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        Text('Categories', style: Theme.of(context).textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Text(
-          'Choose a tool or resource.',
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-        const SizedBox(height: 16),
-        _CategoryTile(
-          icon: Icons.calculate_outlined,
-          title: 'Calculator',
-          description: 'Estimate your rainwater potential.',
-          onTap: onCalculator,
-        ),
-        _CategoryTile(
-          icon: Icons.history_outlined,
-          title: 'History',
-          description: 'Review saved calculations.',
-          onTap: onHistory,
-        ),
-        _CategoryTile(
-          icon: Icons.menu_book_outlined,
-          title: 'Guide',
-          description: 'Learn how to plan a collection system.',
-          onTap: onGuide,
-        ),
-      ],
-    );
-  }
-}
-
-class _CategoryTile extends StatelessWidget {
-  const _CategoryTile({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String description;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(description),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }
