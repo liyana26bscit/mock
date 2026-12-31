@@ -2,6 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:resolvea_frontend/app.dart';
+import 'package:resolvea_frontend/models/demo_grievance_store.dart';
+import 'package:resolvea_frontend/screens/grievance_demo_screens.dart';
+import 'package:resolvea_frontend/screens/user_dashboard_screen.dart';
 
 void main() {
   testWidgets(
@@ -42,6 +45,22 @@ void main() {
   );
 
   testWidgets(
+    'Dashboard redirects unauthenticated users to sign in',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(const ResolveaApp());
+      await tester.tap(find.text('Dashboard'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Welcome back'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Get started redirects unauthenticated users to sign in',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
@@ -77,6 +96,73 @@ void main() {
     },
   );
 
+  testWidgets(
+    'personalized grievance dashboard shows demo stats and actions',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoGrievanceStore();
+      var submitActionOpened = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: UserDashboardScreen(
+            userName: 'Alex Rivera',
+            store: store,
+            onSubmitGrievance: () => submitActionOpened = true,
+            onMyGrievances: () {},
+            onTrackGrievance: () {},
+            onHelp: () {},
+          ),
+        ),
+      );
+
+      expect(find.text('Welcome back, Alex'), findsOneWidget);
+      expect(find.text('Grievance overview'), findsOneWidget);
+      expect(find.text('DEMO DATA: These sample records are for '
+          'demonstration only. Submissions stay on this device during this '
+          'session and are not sent to an agency.'), findsOneWidget);
+      expect(find.text('Recent activity'), findsOneWidget);
+      await tester.ensureVisible(find.text('Submit a grievance'));
+      await tester.tap(find.text('Submit a grievance'));
+      expect(submitActionOpened, isTrue);
+    },
+  );
+
+  testWidgets(
+    'demo grievance submissions stay in the local session',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = DemoGrievanceStore();
+
+      await tester.pumpWidget(
+        MaterialApp(home: SubmitDemoGrievanceScreen(store: store)),
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'Sample sidewalk issue',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'This is a demonstration record only.',
+      );
+      await tester.tap(find.text('Create demo record'));
+      await tester.pumpAndSettle();
+
+      expect(store.totalCount, 5);
+      expect(
+        find.textContaining('was added to this session only'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Nothing was filed or sent.'), findsOneWidget);
+    },
+  );
+
   testWidgets('Forgot password opens the recovery form', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
@@ -105,6 +191,7 @@ void main() {
 
       for (final label in [
         'Home',
+        'Dashboard',
         'About',
         'Categories',
         'Login',

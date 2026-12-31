@@ -18,3 +18,7 @@ Calculator, history, and guide pages require an active session. Password-reset l
 open the Flutter Web app with a one-time token in the URL fragment; configure the
 backend's `RESOLVEA_PASSWORD_RESET_URL` to the frontend base URL.
 
+The personalized Dashboard shows clearly labeled sample grievance data. Its
+submission, tracking, and history actions are local-only demonstrations and do
+not send or persist real grievance records.
+

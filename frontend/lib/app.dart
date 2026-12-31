@@ -2,25 +2,36 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'models/demo_grievance_store.dart';
 import 'screens/about_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/grievance_demo_screens.dart';
 import 'screens/guide_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/password_recovery_screen.dart';
 import 'screens/registration_screen.dart';
+import 'screens/user_dashboard_screen.dart';
 import 'services/auth_controller.dart';
 import 'services/auth_service.dart';
 import 'theme/app_theme.dart';
 
-enum _AppSection { home, about, categories, login, register }
+enum _AppSection { home, dashboard, about, categories, login, register }
 
 enum _AuthPage { login, forgotPassword, resetPassword }
 
-const _sectionLabels = ['Home', 'About', 'Categories', 'Login', 'Register'];
+const _sectionLabels = [
+  'Home',
+  'Dashboard',
+  'About',
+  'Categories',
+  'Login',
+  'Register',
+];
 const _sectionIcons = [
   Icons.home_outlined,
+  Icons.dashboard_outlined,
   Icons.info_outline,
   Icons.category_outlined,
   Icons.login,
@@ -41,6 +52,7 @@ class _ResolveaAppState extends State<ResolveaApp> {
   _AuthPage _authPage = _AuthPage.login;
   _AppSection? _pendingSection;
   Widget? _pendingFeature;
+  DemoGrievanceStore? _demoGrievanceStore;
   String? _resetToken;
   String? _loginNotice;
 
@@ -69,12 +81,17 @@ class _ResolveaAppState extends State<ResolveaApp> {
     if (!mounted) {
       return;
     }
-    if (!_authController.isAuthenticated &&
-        _selectedSection == _AppSection.categories) {
-      _pendingSection = null;
-      _pendingFeature = null;
-      _authPage = _AuthPage.login;
-      _selectedSection = _AppSection.login;
+    if (_authController.isAuthenticated) {
+      _demoGrievanceStore ??= DemoGrievanceStore();
+    } else {
+      _demoGrievanceStore = null;
+      if (_selectedSection == _AppSection.categories ||
+          _selectedSection == _AppSection.dashboard) {
+        _pendingSection = null;
+        _pendingFeature = null;
+        _authPage = _AuthPage.login;
+        _selectedSection = _AppSection.login;
+      }
     }
     setState(() {});
   }
@@ -93,9 +110,10 @@ class _ResolveaAppState extends State<ResolveaApp> {
       unawaited(_logout(context));
       return;
     }
-    if (section == _AppSection.categories &&
+    if ((section == _AppSection.dashboard ||
+            section == _AppSection.categories) &&
         !_authController.isAuthenticated) {
-      _pendingSection = _AppSection.categories;
+      _pendingSection = section;
       _pendingFeature = null;
       _authPage = _AuthPage.login;
       setState(() => _selectedSection = _AppSection.login);
@@ -132,9 +150,27 @@ class _ResolveaAppState extends State<ResolveaApp> {
     _openFeature(context, page);
   }
 
+  void _openDashboardPage(BuildContext context, Widget page) {
+    if (!_authController.isAuthenticated) {
+      _pendingSection = _AppSection.dashboard;
+      _pendingFeature = page;
+      _authPage = _AuthPage.login;
+      setState(() => _selectedSection = _AppSection.login);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => _ProtectedFeaturePage(
+          controller: _authController,
+          child: page,
+        ),
+      ),
+    );
+  }
+
   void _completeLogin(BuildContext context) {
     final pendingFeature = _pendingFeature;
-    final section = _pendingSection ?? _AppSection.categories;
+    final section = _pendingSection ?? _AppSection.dashboard;
     _pendingFeature = null;
     _pendingSection = null;
     setState(() {
@@ -216,6 +252,7 @@ class _ResolveaAppState extends State<ResolveaApp> {
           onAbout: () => _selectSection(context, _AppSection.about),
           onCategories: () => _selectSection(context, _AppSection.categories),
         ),
+      _AppSection.dashboard => _buildUserDashboard(context),
       _AppSection.about => const AboutScreen(),
       _AppSection.categories => _CategoriesPage(
           onCalculator: () =>
@@ -227,6 +264,44 @@ class _ResolveaAppState extends State<ResolveaApp> {
       _AppSection.login => _buildLoginPage(context),
       _AppSection.register => const RegistrationScreen(),
     };
+  }
+
+  Widget _buildUserDashboard(BuildContext context) {
+    final user = _authController.user;
+    final store = _demoGrievanceStore;
+    if (user == null || store == null) {
+      return _buildLoginPage(context);
+    }
+
+    return UserDashboardScreen(
+      userName: user.name,
+      store: store,
+      onSubmitGrievance: () => _openDashboardPage(
+        context,
+        SubmitDemoGrievanceScreen(store: store),
+      ),
+      onMyGrievances: () => _openDashboardPage(
+        context,
+        MyDemoGrievancesScreen(
+          store: store,
+          onTrack: (reference) => _openDashboardPage(
+            context,
+            TrackDemoGrievanceScreen(
+              store: store,
+              initialReference: reference,
+            ),
+          ),
+        ),
+      ),
+      onTrackGrievance: () => _openDashboardPage(
+        context,
+        TrackDemoGrievanceScreen(store: store),
+      ),
+      onHelp: () => _openDashboardPage(
+        context,
+        const GrievanceHelpScreen(),
+      ),
+    );
   }
 
   @override

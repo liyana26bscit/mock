@@ -59,6 +59,11 @@ The calculator, history, and guide require a login. Sessions remain in memory
 only, expire after 12 hours, and are revoked when the user logs out or resets
 their password.
 
+After login, the Dashboard greets the signed-in user and displays sample
+grievance statistics, activity, and navigation actions. Grievance actions are a
+local-only prototype: they do not submit cases to an agency, and sample records
+are cleared when the session ends.
+
 Run backend tests from `backend/` with `pytest`.
 
 ## Git
