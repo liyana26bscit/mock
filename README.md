@@ -4,6 +4,8 @@ RESOLVEA is a Flutter frontend paired with a Python FastAPI backend. The existin
 screens are retained as the starting point; product-specific features can be added as requirements
 are defined.
 
+GitHub repository: [liyana26bscit/mock](https://github.com/liyana26bscit/mock).
+
 ## Project structure
 
 ```text
