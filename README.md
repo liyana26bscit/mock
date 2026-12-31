@@ -67,8 +67,9 @@ Education, Banking, Electricity, Transport, and Consumer grievance topics; topic
 cards open a preliminary eligibility self-check with tailored questions and
 required/optional document-preparation checklists and progress. Checklist
 requirements are not agency filing rules; the self-check is not an official
-decision. Continuing opens the local-only sample form with the chosen category
-preselected.
+decision. A four-stage preparation guide shows progress through preparation,
+external submission, and follow-up; it does not file or track a real case.
+Continuing opens the local-only sample form with the chosen category preselected.
 
 Run backend tests from `backend/` with `pytest`.
 

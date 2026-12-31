@@ -20,7 +20,9 @@ calculator, history, and guide. Selecting a topic opens a category-specific
 preliminary eligibility self-check with document suggestions and preparation
 guidance. The checklist progress is local to the screen; items marked required
 are required only for this preparation checklist, not official agency rules.
-Continuing opens the local-only sample form with that category preselected.
+The four-stage guide shows overall progress and can locally track external
+submission and reference-saving steps. Continuing opens the local-only sample
+form with that category preselected.
 Password-reset links open the
 Flutter Web app with a one-time token in the URL fragment; configure the
 backend's `RESOLVEA_PASSWORD_RESET_URL` to the frontend base URL.
@@ -30,6 +32,6 @@ submission, tracking, and history actions are local-only demonstrations and do
 not send or persist real grievance records. Category descriptions and the
 eligibility self-check, document checklist, and preselected form are also
 demonstration flows, not an agency connection or official eligibility
-requirements. Answers and checklist progress stay in the screen and are not
-sent or saved.
+requirements. Answers, checklist progress, and guide progress stay in the
+screen and are not sent or saved.
 

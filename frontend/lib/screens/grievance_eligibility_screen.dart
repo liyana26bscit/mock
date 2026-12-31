@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/grievance_category.dart';
 import '../models/grievance_document_checklist.dart';
+import 'grievance_preparation_guide.dart';
 
 enum _EligibilityAnswer { yes, no, notSure }
 
@@ -41,6 +42,8 @@ class _GrievanceEligibilityScreenState
   final Map<int, _EligibilityAnswer> _answers = {};
   final Set<String> _checkedDocumentIds = {};
   int _currentQuestion = 0;
+  bool _submittedExternally = false;
+  bool _referenceSaved = false;
   bool _showResult = false;
 
   static String _categoryQuestion(String category) {
@@ -276,6 +279,10 @@ class _GrievanceEligibilityScreenState
   Widget _buildResult(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final checklist = grievanceDocumentChecklistFor(widget.category.name);
+    final requiredItemsComplete = checklist.requiredItems
+        .where((item) => _checkedDocumentIds.contains(item.id))
+        .length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,28 +308,22 @@ class _GrievanceEligibilityScreenState
             ),
           ),
         const SizedBox(height: 16),
-        _buildDocumentChecklist(context),
-        const SizedBox(height: 16),
-        Text(
-          'General next steps',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w700,
+          _buildDocumentChecklist(
+            context,
+            checklist,
+            requiredItemsComplete,
           ),
-        ),
-        const SizedBox(height: 8),
-        const _GuidanceListItem(
-          text: 'Identify the provider or office responsible for the service.',
-        ),
-        const _GuidanceListItem(
-          text: 'Check its official complaint channel, eligibility rules, and '
-              'any deadlines.',
-        ),
-        const _GuidanceListItem(
-          text: 'Keep copies of relevant records and the complaint reference.',
-        ),
-        const _GuidanceListItem(
-          text: 'If unresolved, check the provider\'s published review or '
-              'escalation process.',
+          const SizedBox(height: 20),
+          GrievancePreparationGuide(
+            categoryName: widget.category.name,
+            requiredItemsComplete: requiredItemsComplete,
+            requiredItemsTotal: checklist.requiredItems.length,
+            submittedExternally: _submittedExternally,
+            referenceSaved: _referenceSaved,
+            onSubmittedExternallyChanged: _setSubmittedExternally,
+            onReferenceSavedChanged: (value) {
+              setState(() => _referenceSaved = value);
+            },
         ),
         const SizedBox(height: 20),
         FilledButton.icon(
@@ -339,12 +340,12 @@ class _GrievanceEligibilityScreenState
     );
   }
 
-  Widget _buildDocumentChecklist(BuildContext context) {
+  Widget _buildDocumentChecklist(
+    BuildContext context,
+    GrievanceDocumentChecklist checklist,
+    int requiredComplete,
+  ) {
     final theme = Theme.of(context);
-    final checklist = grievanceDocumentChecklistFor(widget.category.name);
-    final requiredComplete = checklist.requiredItems
-        .where((item) => _checkedDocumentIds.contains(item.id))
-        .length;
     final optionalComplete = checklist.optionalItems
         .where((item) => _checkedDocumentIds.contains(item.id))
         .length;
@@ -411,6 +412,15 @@ class _GrievanceEligibilityScreenState
     );
   }
 
+  void _setSubmittedExternally(bool value) {
+    setState(() {
+      _submittedExternally = value;
+      if (!value) {
+        _referenceSaved = false;
+      }
+    });
+  }
+
   void _setDocumentChecked(String id, bool checked) {
     setState(() {
       if (checked) {
@@ -421,7 +431,6 @@ class _GrievanceEligibilityScreenState
     });
   }
 }
-
 class _ChecklistCheckbox extends StatelessWidget {
   const _ChecklistCheckbox({
     required this.item,
@@ -444,31 +453,6 @@ class _ChecklistCheckbox extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16),
         controlAffinity: ListTileControlAffinity.leading,
         onChanged: (value) => onChanged(value ?? false),
-      ),
-    );
-  }
-}
-
-class _GuidanceListItem extends StatelessWidget {
-  const _GuidanceListItem({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.circle,
-            size: 7,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: Text(text)),
-        ],
       ),
     );
   }

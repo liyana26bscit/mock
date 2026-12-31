@@ -246,7 +246,9 @@ void main() {
         find.text('0 of 2 required preparation items checked'),
         findsOneWidget,
       );
-      expect(find.text('General next steps'), findsOneWidget);
+      expect(find.text('Grievance preparation guide'), findsOneWidget);
+      expect(find.text('Overall journey progress: 25%'), findsOneWidget);
+      expect(find.text('Save the reference and follow up'), findsOneWidget);
 
       final firstRequired = find.byKey(
         const ValueKey('required-document-transport-service-details'),
@@ -269,6 +271,7 @@ void main() {
         find.text('2 of 2 required preparation items checked'),
         findsOneWidget,
       );
+      expect(find.text('Overall journey progress: 50%'), findsOneWidget);
 
       final optionalTicket = find.byKey(
         const ValueKey('optional-document-transport-ticket'),
@@ -284,6 +287,26 @@ void main() {
         find.text('2 of 2 required preparation items checked'),
         findsOneWidget,
       );
+
+      final stageThree = find.byKey(
+        const ValueKey('guide-stage-3-complete'),
+      );
+      final stageFour = find.byKey(
+        const ValueKey('guide-stage-4-complete'),
+      );
+      expect(
+        tester.widget<CheckboxListTile>(stageFour).onChanged,
+        isNull,
+      );
+      await tester.ensureVisible(stageThree);
+      await tester.tap(stageThree);
+      await tester.pumpAndSettle();
+      expect(find.text('Overall journey progress: 75%'), findsOneWidget);
+
+      await tester.ensureVisible(stageFour);
+      await tester.tap(stageFour);
+      await tester.pumpAndSettle();
+      expect(find.text('Overall journey progress: 100%'), findsOneWidget);
 
       await tester.ensureVisible(find.text('Continue to demo form'));
       await tester.tap(find.text('Continue to demo form'));
